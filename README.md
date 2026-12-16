@@ -29,6 +29,8 @@ Les trois Pods Auth sont gérés par un Deployment Kubernetes. Ils sont égaleme
 | `nginx.conf` | Configuration du round-robin pondéré de NGINX |
 | `nginx-deployment.yaml` | Deployment du répartiteur de charge NGINX |
 | `nginx-service.yaml` | Service NodePort exposant NGINX sur le port 30080 |
+| `auth-service/` | Code source du service Auth (Django), avec son `Dockerfile` et son `.dockerignore` |
+Le code source de `auth-service/` inclut la lecture de la variable `AUTH_DB_PATH` (utilisée par l’image 1.1). Le lab déploie l’image `hibabounaga/auth-service:1.0`, dont le comportement par défaut est identique.
 
 ## Deployment du service Auth
 
