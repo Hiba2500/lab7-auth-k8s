@@ -2,16 +2,6 @@
 
 ## Service Auth
 
-**Étudiante :** Hiba BOUNAGA  
-**Formation :** Master Big Data & Data Science  
-**Professeur :** Zouheir BANOU  
-**Image Docker :** `hibabounaga/auth-service:1.0`  
-**Port du service :** `8081`
-
-Ce dépôt contient la configuration Kubernetes du microservice Auth de la plateforme e-commerce. L’objectif est de déployer trois réplicas du service, de les exposer au moyen d’un point d’accès interne stable, de répartir les requêtes avec NGINX selon les capacités simulées des serveurs et d’observer la reprise automatique de Kubernetes après la panne d’un Pod.
-
-La même configuration a été proposée dans le dépôt d’équipe, dans le dossier `k8s/auth-service/`, au moyen de la [Pull Request n°28](https://github.com/Wijdanebassiry/lab2/pull/28).
-
 ## Architecture
 
 ```text
