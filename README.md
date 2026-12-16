@@ -1,0 +1,1 @@
+# lab7-auth-k8s
