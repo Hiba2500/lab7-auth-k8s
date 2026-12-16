@@ -1,6 +1,6 @@
 # Lab 7 – Orchestration Kubernetes et répartition de charge avec NGINX
 
-## Service Auth
+**Service concerné : Auth**
 
 ## Architecture
 
@@ -43,7 +43,7 @@ Le Deployment du service Auth utilise :
 - **Ressources demandées (requests) :** `100m` de CPU et `128Mi` de mémoire
 - **Limites de ressources (limits) :** `250m` de CPU et `256Mi` de mémoire
 
-L’utilisation au repos, mesurée avec `docker stats` sur un conteneur Auth autonome, était de **2,67 % de CPU** (environ `27m`) et de **76,65 MiB** de mémoire. Les requests couvrent cette utilisation avec une marge, tandis que les limits laissent de la place pour le démarrage et les pics de trafic sans permettre à un Pod de priver les autres de ressources.
+Trois mesures `docker stats` sur un conteneur Auth autonome au repos ont donné **1,91 à 3,97 % de CPU** (environ `19m` à `40m`) et **75,66 à 77,86 MiB** de mémoire. Les requests couvrent cette utilisation avec une marge, tandis que les limits laissent de la place pour le démarrage et les pics de trafic sans permettre à un Pod de priver les autres de ressources.
 
 La base SQLite reste à son emplacement par défaut et aucun volume n’est utilisé.
 
@@ -118,7 +118,7 @@ NGINX est exposé au moyen du NodePort `30080`.
 
 ## Test de répartition de charge
 
-Soixante requêtes ont été envoyées par NGINX vers `/api/auth/me`, sans jeton. Elles ont toutes renvoyé **HTTP 401**, ce qui est attendu sans authentification et confirme que les requêtes ont atteint le service Auth.
+Soixante requêtes ont été envoyées par NGINX vers `/api/auth/me`, sans jeton. Elles ont toutes renvoyé **HTTP 401**, ce qui est attendu sans authentification et confirme que les requêtes ont atteint le service Auth. Pour compter les requêtes reçues par chaque Pod, chaque test utilisait un marqueur unique dans l’URL (`/api/auth/me?run=N`) et comptait les lignes correspondantes dans les logs de chaque Pod : les comptes sont donc propres à chaque test et non cumulatifs.
 
 Les requêtes reçues par les trois Pods étaient :
 
@@ -143,7 +143,16 @@ Kubernetes a détecté que l’état réel était inférieur à l’état désir
 
 Cependant, NGINX contenait encore l’ancienne adresse IP du Pod. Pendant le test suivant, 2 requêtes sur 12 n’ont reçu aucune réponse dans un délai de cinq secondes, et le Pod de remplacement n’a reçu aucune requête.
 
-La solution temporaire a consisté à mettre à jour l’adresse IP dans `nginx.conf`, à mettre à jour la ConfigMap et à redémarrer NGINX. Après cette correction, soixante requêtes ont de nouveau renvoyé HTTP 401 et ont été réparties **10 / 20 / 30**.
+La solution temporaire a consisté à mettre à jour l’adresse IP dans `nginx.conf`, à mettre à jour la ConfigMap et à redémarrer NGINX :
+
+```powershell
+(Get-Content nginx.conf) -replace '10\.1\.0\.18','10.1.0.21' | Set-Content nginx.conf
+kubectl create configmap nginx-config --from-file=nginx.conf --dry-run=client -o yaml | kubectl apply -f -
+kubectl rollout restart deployment nginx-lb
+kubectl rollout status deployment nginx-lb
+```
+
+Après cette correction, soixante requêtes ont de nouveau renvoyé HTTP 401 et ont été réparties **10 / 20 / 30**.
 
 Une solution plus durable serait d’utiliser le Service stable `auth-service:8081` comme upstream de NGINX, même si cela ferait perdre les poids propres à chaque Pod. Une autre option serait d’utiliser un StatefulSet avec un Service headless et la résolution dynamique de NGINX, ce qui conserverait des identités de Pods stables et la répartition pondérée.
 
