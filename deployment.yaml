@@ -14,12 +14,30 @@ spec:
     spec:
       containers:
         - name: auth-service
-          image: hibabounaga/auth-service:1.0
+          image: hibabounaga/auth-service:2.1
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8081
           env:
             - name: ALLOWED_HOSTS
               value: "auth-service,localhost,127.0.0.1"
+            - name: DB_HOST
+              value: "host.docker.internal"
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: "auth_db"
+            - name: DB_USER
+              value: "auth_user"
+            - name: KAFKA_ENABLED
+              value: "true"
+            - name: KAFKA_BOOTSTRAP
+              value: "host.docker.internal:9092"
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: auth-db-secret
+                  key: DB_PASSWORD
           resources:
             requests:
               cpu: "100m"
