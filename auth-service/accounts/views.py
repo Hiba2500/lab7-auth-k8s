@@ -2,6 +2,7 @@ from django.shortcuts import render
 
 # Create your views here.
 from django.contrib.auth import authenticate
+from django.db import transaction
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -9,6 +10,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import AccessToken
 
 from .models import User
+from .events import publish_user_registered
 
 
 def error(message, code):
@@ -56,6 +58,7 @@ class RegisterView(APIView):
             return error("Email already registered.", status.HTTP_409_CONFLICT)
 
         user = User.objects.create_user(email=email, password=password, name=name)
+        transaction.on_commit(lambda: publish_user_registered(user))
         return Response(public_user(user), status=status.HTTP_201_CREATED)
 
 

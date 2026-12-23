@@ -7,3 +7,5 @@ PyJWT==2.15.1
 sqlparse==0.6.1
 typing_extensions==4.16.0
 tzdata==2026.6
+psycopg[binary]==3.2.9
+confluent-kafka==2.5.3
