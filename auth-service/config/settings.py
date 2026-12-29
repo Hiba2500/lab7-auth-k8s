@@ -157,3 +157,28 @@ from datetime import timedelta
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(days=1),
 }
+
+# --- JWT RS256  ---
+import os
+from datetime import timedelta
+
+
+def _read_key(env_name, default_path):
+    try:
+        with open(os.getenv(env_name, default_path)) as f:
+            return f.read()
+    except OSError:
+        return None
+
+
+SIMPLE_JWT = {
+    "ALGORITHM": "RS256",
+    "SIGNING_KEY": _read_key("JWT_PRIVATE_KEY_PATH", "/keys/private/jwt-private.pem"),
+    "VERIFYING_KEY": _read_key("JWT_PUBLIC_KEY_PATH", "/keys/public/jwt-public.pem"),
+    "ISSUER": "msoa-auth",
+    "AUDIENCE": "msoa-api",
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=int(os.getenv("JWT_ACCESS_MINUTES", "30"))),
+    "USER_ID_FIELD": "id",
+    "USER_ID_CLAIM": "user_id",
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}

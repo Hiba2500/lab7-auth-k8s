@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: auth-service
-          image: hibabounaga/auth-service:2.1
+          image: hibabounaga/auth-service:2.2
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8081
@@ -29,15 +29,15 @@ spec:
               value: "auth_db"
             - name: DB_USER
               value: "auth_user"
-            - name: KAFKA_ENABLED
-              value: "true"
-            - name: KAFKA_BOOTSTRAP
-              value: "host.docker.internal:9092"
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: auth-db-secret
                   key: DB_PASSWORD
+            - name: KAFKA_ENABLED
+              value: "true"
+            - name: KAFKA_BOOTSTRAP
+              value: "host.docker.internal:9092"
           resources:
             requests:
               cpu: "100m"
@@ -45,3 +45,17 @@ spec:
             limits:
               cpu: "250m"
               memory: "256Mi"
+          volumeMounts:
+            - name: jwt-private
+              mountPath: /keys/private
+              readOnly: true
+            - name: jwt-public
+              mountPath: /keys/public
+              readOnly: true
+      volumes:
+        - name: jwt-private
+          secret:
+            secretName: auth-jwt-private
+        - name: jwt-public
+          configMap:
+            name: jwt-public-key
