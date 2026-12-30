@@ -1,0 +1,25 @@
+# Generateur de charge DANS le cluster : les requetes passent par le Service
+# auth-service et sont donc reparties entre tous les Pods par kube-proxy.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: loadgen
+  template:
+    metadata:
+      labels:
+        app: loadgen
+    spec:
+      containers:
+        - name: loadgen
+          image: busybox:1.36
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              while true; do
+                wget -q -O /dev/null --header="Content-Type: application/json" --post-data='{"email":"demo@msoa.shop","password":"demo123"}' http://auth-service:8081/api/auth/login
+              done

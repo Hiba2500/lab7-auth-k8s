@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: auth-service
 spec:
+  # Nombre initial de replicas (sujet du Lab 9). Ne pas re-appliquer ce fichier
+  # pendant un test HPA : il remettrait 3 replicas et contredirait l'autoscaler.
   replicas: 3
   selector:
     matchLabels:
@@ -38,12 +40,19 @@ spec:
               value: "true"
             - name: KAFKA_BOOTSTRAP
               value: "host.docker.internal:9092"
+          # Le Pod ne recoit du trafic qu'une fois Django a l'ecoute
+          # (migrate et seed_demo s'executent avant le serveur).
+          readinessProbe:
+            tcpSocket:
+              port: 8081
+            initialDelaySeconds: 5
+            periodSeconds: 5
           resources:
             requests:
-              cpu: "100m"
+              cpu: "200m"
               memory: "128Mi"
             limits:
-              cpu: "250m"
+              cpu: "400m"
               memory: "256Mi"
           volumeMounts:
             - name: jwt-private
